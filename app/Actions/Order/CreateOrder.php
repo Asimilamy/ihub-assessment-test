@@ -11,10 +11,7 @@ use Illuminate\Validation\ValidationException;
 class CreateOrder
 {
     /**
-     * @param int $customerId
-     * @param list<array{product_name: string, quantity: int|string, price: int|float|string}> $items
-     *
-     * @return Order
+     * @param  list<array{product_name: string, quantity: int|string, price: int|float|string}>  $items
      */
     public function handle(int $customerId, array $items): Order
     {
@@ -53,11 +50,6 @@ class CreateOrder
         }, attempts: 3);
     }
 
-    /**
-     * @param int $cents
-     *
-     * @return string
-     */
     private function toDecimal(int $cents): string
     {
         return sprintf('%d.%02d', intdiv($cents, 100), $cents % 100);

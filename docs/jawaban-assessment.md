@@ -190,6 +190,13 @@ WHERE DATE(created_at) = '2026-12-01'
         - `key`: menampilkan `idx_orders_status_created_at`.
         - `rows`: estimasi baris yang dibaca turun drastis.
     - Jalankan `EXPLAIN ANALYZE` (MySQL) atau `ANALYZE SELECT ...` (MariaDB) untuk melihat waktu eksekusi dan jumlah baris yang sebenarnya.
+    - Contoh hasil pada MySQL lokal dengan sekitar 1 juta baris data sintetis (status merata, tanggal acak sepanjang 2026, 687 baris cocok). Angka waktu bergantung pada mesin:
+
+        | Kueri | `type` | Estimasi `rows` | Waktu `EXPLAIN ANALYZE` |
+        |---|---|---|---|
+        | `DATE(created_at)`, index diabaikan (`IGNORE INDEX`) | `ALL` | 996.057 | ±314 ms |
+        | `DATE(created_at)`, dengan index `(status, created_at)` | `ref` (hanya `status` yang dipakai untuk mencari) | 479.180 | ±64 ms |
+        | Rentang tanggal (sargable), dengan index | `range` | 687 | ±3 ms |
 
 ## B3. Transaksi dan Konsistensi Data
 Seorang pelanggan melakukan pembayaran sebesar Rp500.000. Sistem wajib menjalankan 3 langkah: (1) mencatat data pembayaran, (2) mengubah status pesanan menjadi 'paid', dan (3) memotong saldo (balance) pelanggan sebesar Rp500.000. Jika langkah ketiga gagal atau saldo tidak mencukupi, dua langkah pertama harus dibatalkan.

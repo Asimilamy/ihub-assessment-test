@@ -46,6 +46,14 @@ Untuk pengecekan cepat tanpa database testing, suite juga bisa dijalankan di SQL
 DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test
 ```
 
+## Koleksi Postman
+
+[postman/order-management.postman_collection.json](postman/order-management.postman_collection.json) bisa di-import ke Postman. Jalankan seluruh koleksi dari atas ke bawah saat `php artisan serve` aktif. Sesuaikan variabel `baseUrl` jika perlu. Lewat Postman CLI:
+
+```bash
+postman collection run postman/order-management.postman_collection.json
+```
+
 ## Endpoint
 
 | Method | URL | Keterangan |

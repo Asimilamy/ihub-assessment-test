@@ -8,9 +8,12 @@ use App\Http\Requests\StoreCustomerRequest;
 use App\Http\Requests\UpdateCustomerRequest;
 use App\Http\Resources\CustomerResource;
 use App\Models\Customer;
+use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
@@ -23,7 +26,7 @@ class CustomerController extends Controller
 
     public function store(StoreCustomerRequest $request): JsonResponse
     {
-        $customer = Customer::create($request->validated());
+        $customer = $this->rejectDuplicateEmail(fn () => Customer::create($request->validated()));
 
         return (new CustomerResource($customer))->response()->setStatusCode(201);
     }
@@ -35,7 +38,7 @@ class CustomerController extends Controller
 
     public function update(UpdateCustomerRequest $request, Customer $customer): CustomerResource
     {
-        $customer->update($request->validated());
+        $this->rejectDuplicateEmail(fn () => $customer->update($request->validated()));
 
         return new CustomerResource($customer);
     }
@@ -45,5 +48,18 @@ class CustomerController extends Controller
         $deleteCustomer->handle($customer);
 
         return response()->noContent();
+    }
+
+    /**
+     * Two concurrent requests can both pass the unique rule. The unique index stops the second
+     * write, which is reported as the same validation error instead of a server error.
+     */
+    private function rejectDuplicateEmail(Closure $write): mixed
+    {
+        try {
+            return $write();
+        } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['email' => 'The email has already been taken.']);
+        }
     }
 }

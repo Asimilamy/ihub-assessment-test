@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CustomerTest extends TestCase
@@ -34,6 +35,18 @@ class CustomerTest extends TestCase
             ->assertJsonValidationErrors('email');
 
         $this->patchJson("/api/customers/{$other->id}", ['email' => $existing->email])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+    }
+
+    public function test_a_duplicate_email_that_slips_past_validation_returns_422(): void
+    {
+        // Simulates a concurrent request that inserts the same email after validation has passed.
+        Customer::creating(function (Customer $customer): void {
+            DB::table('customers')->insert(['name' => 'First', 'email' => $customer->email, 'phone' => '081234567890']);
+        });
+
+        $this->postJson('/api/customers', ['name' => 'Second', 'email' => 'race@example.com', 'phone' => '081234567890'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('email');
     }

@@ -37,6 +37,7 @@ Events, Listeners, Jobs, dan Policies yang disebut di A2 belum dipakai, karena l
 - Aturan ditegakkan pada event `deleting` di model `Customer`, sehingga berlaku untuk soft delete maupun force delete lewat model.
 - `DeleteCustomer` mengambil exclusive lock pada baris pelanggan, sedangkan `CreateOrder` mengambil shared lock pada baris yang sama. Pesanan baru tidak bisa masuk di antara pengecekan dan penghapusan, dan pembuatan pesanan untuk pelanggan yang sama tetap bisa berjalan paralel.
 - Perubahan status tidak perlu mengunci pelanggan, karena tidak ada transisi dari status final kembali ke status aktif.
+- Email unik dijaga validasi dan unique index. Jika dua request bersamaan sama-sama lolos validasi, pelanggaran index diubah menjadi respons 422.
 - Foreign key `orders.customer_id` memakai `restrictOnDelete` sebagai pengaman di level database.
 - Lock pada pembuatan pesanan, penghapusan pelanggan, dan perubahan status diuji otomatis di `ConcurrencyTest` dengan dua koneksi MySQL: operasi pesaing harus tertahan sampai terkena lock wait timeout.
 
@@ -57,7 +58,6 @@ Events, Listeners, Jobs, dan Policies yang disebut di A2 belum dipakai, karena l
 
 - Belum ada autentikasi, otorisasi, dan rate limiting.
 - Belum ada idempotency key, sehingga klik ganda dapat membuat dua pesanan.
-- Dua request bersamaan dengan email yang sama bisa lolos validasi; unique index menolaknya, tetapi respons yang keluar 500, bukan 422.
 - Belum ada riwayat perubahan status (audit trail).
 - Belum ada katalog produk, stok, atau endpoint untuk memulihkan pelanggan.
 - Uji konkurensi hanya membuktikan row lock saling menahan, belum berupa load test dengan banyak request paralel. Uji ini di-skip di SQLite.

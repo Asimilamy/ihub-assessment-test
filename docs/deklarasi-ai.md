@@ -22,12 +22,15 @@
 
 **Cara verifikasi**
 
-- `php artisan test` dijalankan melalui Claude Code di MySQL: 40 test lulus (127 assertion), mencakup:
+- `php artisan test` dijalankan melalui Claude Code di MySQL: 41 test lulus (130 assertion), mencakup:
   - total dihitung ulang di server dan nilai dari client diabaikan (`OrderCreationTest`);
   - seluruh 16 kombinasi transisi status (`OrderStatusTransitionTest`);
   - pelanggan dengan pesanan aktif tidak bisa dihapus, termasuk force delete (`CustomerDeletionTest`);
   - row lock dengan dua koneksi database (`ConcurrencyTest`).
-- Gaya kode diperiksa dengan Laravel Pint melalui Claude Code: satu-satunya temuan adalah format PHPDoc di `app/Actions/Order/CreateOrder.php` (tidak memengaruhi perilaku kode).
+- Gaya kode diperiksa dengan Laravel Pint melalui Claude Code: lulus.
+- Instalasi dari clone baru (`composer install`, `migrate --seed` pada database kosong) dijalankan melalui Claude Code: berhasil.
+- Koleksi Postman dijalankan dengan Postman CLI melalui Claude Code terhadap instalasi tersebut: 24 request dan 39 assertion lulus.
+- Kueri B2 diperiksa dengan `EXPLAIN` dan `EXPLAIN ANALYZE` melalui Claude Code pada sekitar 1 juta baris data sintetis (hasil dicantumkan di jawaban B2).
 
 # BAGIAN 5  |  Konfirmasi Kandidat
 
