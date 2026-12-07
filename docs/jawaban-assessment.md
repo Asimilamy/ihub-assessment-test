@@ -204,9 +204,10 @@ Seorang pelanggan melakukan pembayaran sebesar Rp500.000. Sistem wajib menjalank
 - Jelaskan mekanisme untuk memastikan konsistensi data sekaligus mencegah saldo menjadi minus jika terjadi 2 pembayaran bersamaan (concurrency).
     - 3 langkah tersebut dijalankan di dalam `DB::transaction()` sehingga ketika ada kesalahan, semua perubahan data di-`rollback`.
     - Menggunakan `lockForUpdate()` (`SELECT ... FOR UPDATE`) sehingga transaksi lain yang ingin mengunci atau mengubah baris yang sama harus menunggu sampai transaksi ini selesai. `SELECT` biasa tetap bisa membaca (MVCC), karena itu pengecekan status dan saldo harus dilakukan pada baris yang dibaca dengan lock.
-    - Pengecekan status order sebelum pembayaran: hanya order `pending` yang bisa dibayar, sehingga order yang sudah `paid` atau `cancelled` ditolak.
+    - Pengecekan status order sebelum pembayaran lewat state machine yang sama dengan Bagian C (`OrderStatus::canTransitionTo()`): hanya order `pending` yang bisa dibayar, sehingga order yang sudah `paid` atau `cancelled` ditolak.
     - Untuk mencegah saldo menjadi minus, saldo dicek setelah baris customer dikunci: `if ($customer->balance < $order->total_amount)`. Sebagai pengaman tambahan di level database: `CHECK (balance >= 0)`.
     - Asumsi: nominal pembayaran sama dengan `total_amount` (Rp500.000 pada contoh), dan tersedia tabel `payments` dengan unique index pada `order_id` untuk mencegah pembayaran ganda.
+    - Status `paid` belum ada di aplikasi Bagian C. Jika modul Payment ditambahkan, enum `OrderStatus` mendapat case `Paid`, dan `allowedTransitions()` diubah menjadi `Pending -> Paid/Cancelled` serta `Paid -> Processing`, sehingga aturan transisi tetap berada di satu tempat.
 
 - Tuliskan implementasi kode Laravel menggunakan DB::transaction() beserta row-level locking yang sesuai.
     ```php
@@ -216,7 +217,7 @@ Seorang pelanggan melakukan pembayaran sebesar Rp500.000. Sistem wajib menjalank
             $order = Order::whereKey($orderId)->lockForUpdate()->firstOrFail();
             $customer = Customer::whereKey($order->customer_id)->lockForUpdate()->firstOrFail();
 
-            if ($order->status !== 'pending') {
+            if (! $order->status->canTransitionTo(OrderStatus::Paid)) {
                 throw new OrderNotPayableException();
             }
 
@@ -229,7 +230,7 @@ Seorang pelanggan melakukan pembayaran sebesar Rp500.000. Sistem wajib menjalank
                 'customer_id' => $customer->id,
                 'amount' => $order->total_amount,
             ]);
-            $order->update(['status' => 'paid']);
+            $order->update(['status' => OrderStatus::Paid]);
             $customer->decrement('balance', $order->total_amount);
 
             return $payment;

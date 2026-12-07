@@ -30,14 +30,19 @@
 - Gaya kode diperiksa dengan Laravel Pint melalui Claude Code: lulus.
 - Instalasi dari clone baru (`composer install`, `migrate --seed` pada database kosong) dijalankan melalui Claude Code: berhasil.
 - Koleksi Postman dijalankan dengan Postman CLI melalui Claude Code terhadap instalasi tersebut: 24 request dan 39 assertion lulus.
-- Kueri B2 diperiksa dengan `EXPLAIN` dan `EXPLAIN ANALYZE` melalui Claude Code pada sekitar 1 juta baris data sintetis (hasil dicantumkan di jawaban B2).
+
+## Peran Kandidat
+
+Saya menggunakan AI secara intensif pada assessment ini, dan saya menyatakannya secara terbuka. Claude Code sudah terbiasa dengan pola kerja saya: struktur default Laravel dengan Actions per modul, controller yang ramping, Form Request untuk validasi, serta aturan bisnis yang dijaga dengan transaksi dan lock. Karena itu draf yang dihasilkan mengikuti pendekatan yang biasa saya pakai, bukan pola baru yang asing bagi saya.
+
+Peran saya adalah menentukan arah dan lingkup pekerjaan, meninjau hasil AI, serta memastikan kode dan jawaban tertulis saling konsisten. Saya bertanggung jawab atas seluruh isi repositori ini, dan siap menjelaskan alasan di balik setiap class dan method (misalnya mengapa `CreateOrder` memakai shared lock sedangkan `DeleteCustomer` memakai exclusive lock, atau mengapa total dihitung dalam satuan sen), serta mengubahnya secara langsung saat wawancara teknis.
 
 # BAGIAN 5  |  Konfirmasi Kandidat
 
 Saya menyatakan bahwa seluruh hasil kerja yang dikumpulkan adalah tanggung jawab saya sendiri, penggunaan AI telah diungkapkan secara jujur, dan saya siap menjelaskan serta memodifikasi kode saya secara langsung dalam sesi Wawancara Teknis (45–60 menit).
 
-**Nama Kandidat:** ______________________
+**Nama Kandidat:** Renandika Galih
 
-**Tanda Tangan:** ______________________
+**Tanda Tangan:** Renandika Galih
 
-**Tanggal:** ______________________
+**Tanggal:** 7 Desember 2026

@@ -7,8 +7,8 @@ REST API untuk mengelola pelanggan dan pesanan (Bagian C).
 | Komponen | Versi |
 |---|---|
 | Laravel | 13.45.0 |
-| PHP | 8.3.16 |
-| Database | MySQL 8.0.46 |
+| PHP | 8.3.33 |
+| Database | MySQL 26.7.0 |
 
 ## Instalasi
 
